@@ -6,28 +6,21 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <locale.h>
-
-/* Размер массива: рамка + 10 игровых клеток + рамка */
+ //Размер массива: рамка + 10 игровых клеток + рамка 
 const int SIZE1 = 12;
-
-char t[SIZE1][SIZE1];   /* моё поле */
-char e[SIZE1][SIZE1];   /* корабли противника */
-char m[SIZE1][SIZE1];   /* мои выстрелы по противнику */
-
-int myShips = 0;      /* клеток моих кораблей */
-int enemyShips = 0;   /* клеток кораблей противника */
-int myHits = 0;       /* мои попадания */
-int enemyHits = 0;    /* попаданий противника */
-int gameExit = 0;     /* 1 — игрок попросил выйти из игры */
-
-/* Кириллические буквы столбцов (10 штук, Й пропускаем) */
+char t[SIZE1][SIZE1];   // моё поле
+char e[SIZE1][SIZE1];   // корабли противника 
+char m[SIZE1][SIZE1];   // мои выстрелы по противнику 
+int myShips = 0;      // клеток моих кораблей
+int enemyShips = 0;   // клеток кораблей противника 
+int myHits = 0;       // мои попадания 
+int enemyHits = 0;    // попаданий противника 
+int gameExit = 0;     // 1 — игрок попросил выйти из игры 
+ //Кириллические буквы столбцов (10 штук, Й пропускаем) 
 const char stolby[10] = { 'А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З', 'И', 'К' };
-
-/* Стандартный флот: максимум кораблей каждого размера (индекс = размер) */
+ //Стандартный флот: максимум кораблей каждого размера (индекс = размер) 
 const int limitFlota[5] = { 0, 4, 3, 2, 1 };
-
-
-/* Инициализация полей */
+ //Инициализация полей 
 void simvoly(void)
 {
     int a, b;
@@ -39,8 +32,7 @@ void simvoly(void)
             else { t[a][b] = '.'; e[a][b] = '.'; m[a][b] = '.'; }
         }
 }
-
-/* Шапка с кириллическими буквами столбцов */
+ //Шапка с кириллическими буквами столбцов 
 void shapka(void)
 {
     int b;
@@ -50,8 +42,7 @@ void shapka(void)
     for (b = 1; b <= SIZE1 - 2; b++) printf("%c ", stolby[b - 1]);
     printf("\n");
 }
-
-/* Вывод обоих полей */
+ //Вывод обоих полей 
 void vyvod(int boy)
 {
     int i, b;
@@ -67,33 +58,30 @@ void vyvod(int boy)
         for (b = 0; b < SIZE1; b++)
         {
             if (boy && e[i][b] == 'O' && m[i][b] == '.')
-                printf(". ");                     /* корабль противника ещё не найден */
+                printf(". ");                     // корабль противника ещё не найден
             else if (boy)
-                printf("%c ", m[i][b]);           /* видно только мои выстрелы */
+                printf("%c ", m[i][b]);           // видно только мои выстрелы
             else
-                printf("%c ", e[i][b]);           /* при расстановке корабли видны */
+                printf("%c ", e[i][b]);           // при расстановке корабли видны
         }
         printf("\n");
     }
 }
-
-/* Перевод кириллической буквы столбца в индекс (А=1 ... К=10) */
+ //Перевод кириллической буквы столбца в индекс (А=1 ... К=10) 
 int perevodStolbca(char c)
 {
     int i;
     unsigned char u = (unsigned char)c;
-
-    /* Приводим введённый байт к CP1251 (кодировка исходника) */
-    if (u >= 0xE0 && u <= 0xFF) u -= 32;         /* CP1251: строчная -> заглавная */
-    else if (u >= 0xA0 && u <= 0xAF) u += 0x20;  /* CP866: строчная -> CP1251 заглавная */
-    else if (u >= 0x80 && u <= 0x9F) u += 0x40;  /* CP866: заглавная -> CP1251 */
+     //Приводим введённый байт к CP1251 (кодировка исходника) 
+    if (u >= 0xE0 && u <= 0xFF) u -= 32;         // CP1251: строчная -> заглавная
+    else if (u >= 0xA0 && u <= 0xAF) u += 0x20;  // CP866: строчная -> CP1251 заглавная
+    else if (u >= 0x80 && u <= 0x9F) u += 0x40;  // CP866: заглавная -> CP1251
 
     for (i = 0; i < 10; i++)
         if (u == (unsigned char)stolby[i]) return i + 1;
     return -1;
 }
-
-/* Можно ли поставить корабль: клетки внутри поля и нигде рядом (даже по диагонали) нет 'O' */
+// Можно ли поставить корабль: клетки внутри поля и нигде рядом (даже по диагонали) нет 'O'
 int mozhnoLi(char pole[SIZE1][SIZE1], int a, int b, int razmer, char orient)
 {
     int k, ra, rb, da, db;
@@ -104,16 +92,14 @@ int mozhnoLi(char pole[SIZE1][SIZE1], int a, int b, int razmer, char orient)
         rb = (orient == 'H') ? b + k : b;
 
         if (ra < 1 || ra > SIZE1 - 2 || rb < 1 || rb > SIZE1 - 2) return 0;
-
-        /* сама клетка и все 8 соседей */
+        // сама клетка и все 8 соседей 
         for (da = -1; da <= 1; da++)
             for (db = -1; db <= 1; db++)
                 if (pole[ra + da][rb + db] == 'O') return 0;
     }
     return 1;
 }
-
-/* Стереть весь корабль, проходящий через клетку (a, b); вернуть его размер, 0 если там пусто */
+// Стереть весь корабль, проходящий через клетку (a, b); вернуть его размер, 0 если там пусто 
 int udalitKorabl(char pole[SIZE1][SIZE1], int a, int b, int* vsego)
 {
     int stA[4], stB[4];
@@ -133,12 +119,11 @@ int udalitKorabl(char pole[SIZE1][SIZE1], int a, int b, int* vsego)
         pole[ra][rb] = '.';
         (*vsego)--;
         razmer++;
-
-        /* ищем соседние клетки того же корабля (4-связность) */
+         //ищем соседние клетки того же корабля (4-связность) 
         for (da = -1; da <= 1; da++)
             for (db = -1; db <= 1; db++)
             {
-                if (da != 0 && db != 0) continue;        /* по диагонали другой корабль */
+                if (da != 0 && db != 0) continue;        // по диагонали другой корабль
                 if (pole[ra + da][rb + db] == 'O' && top < 4)
                 {
                     stA[top] = ra + da; stB[top] = rb + db; top++;
@@ -151,29 +136,26 @@ int udalitKorabl(char pole[SIZE1][SIZE1], int a, int b, int* vsego)
 void set_color(int color) {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
 }
-
-/* Спрашиваем подтверждение выхода; при согласии ставим флаг */
+ //Спрашиваем подтверждение выхода; при согласии ставим флаг 
 int sprositVykhod(void)
 {
     char otvet;
     printf("Точно выйти из игры? (Y - да / N - нет): ");
     scanf_s(" %c", &otvet, 1);
-    while (getchar() != '\n');   /* съедаем остаток строки */
+    while (getchar() != '\n');   // съедаем остаток строки
     if (otvet == 'Y' || otvet == 'y') { gameExit = 1; return 1; }
     return 0;
 }
-
-/* Расстановка кораблей: строка (1-10), столбец (А-К), размер (1-4), ориентация (H/V)
-   Ввод "-" — отменить последний поставленный корабль */
+// Расстановка кораблей: строка (1-10), столбец (А-К), размер (1-4), ориентация (H/V)
+   //Ввод "-" — отменить последний поставленный корабль 
 void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
 {
     int a, b, razmer, k;
-    int kolVo[5] = { 0, 0, 0, 0, 0 };   /* сколько кораблей каждого размера уже стоит */
+    int kolVo[5] = { 0, 0, 0, 0, 0 };   // сколько кораблей каждого размера уже стоит 
     int i, udal, kolVseh = 0;
     char bChar, orient;
     char stroka[100];
-
-    /* история поставленных кораблей: до 10 (весь флот) */
+     //история поставленных кораблей: до 10 (весь флот) 
     int hA[10], hB[10], hR[10];
     char hO[10];
     set_color(15);
@@ -201,20 +183,17 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
     {
         printf("Ввод: ");
         if (fgets(stroka, sizeof(stroka), stdin) == NULL) continue;
-
-        /* пропускаем ведущие пробелы и табуляции */
+         //пропускаем ведущие пробелы и табуляции 
         i = 0;
         while (stroka[i] == ' ' || stroka[i] == '\t') i++;
-
-        /* команда "Q": выход из игры */
+         //команда "Q": выход из игры 
         if (stroka[i] == 'Q' || stroka[i] == 'q')
         {
             if (sprositVykhod()) return;
             vyvod(0);
             continue;
         }
-
-        /* команда "-": отмена последнего поставленного корабля */
+         //команда "-": отмена последнего поставленного корабля 
         if (stroka[i] == '-' && (stroka[i + 1] == '\n' || stroka[i + 1] == '\0'))
         {
             if (kolVseh == 0)
@@ -235,8 +214,7 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
             vyvod(0);
             continue;
         }
-
-        /* обычный ввод */
+         //обычный ввод 
         i = sscanf_s(stroka, "%d %c %d %c", &a, &bChar, 1, &razmer, &orient, 1);
 
         if (i != 4 && i != 3)
@@ -244,8 +222,7 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
             printf("Ошибка: неверный ввод\n");
             continue;
         }
-
-        /* завершение: 0 0 0 X (или 0 0 0) */
+         //завершение: 0 0 0 X (или 0 0 0) 
         if (a == 0 && bChar == '0' && razmer == 0)
         {
             if (*vsego == 0) { printf("Нужен хотя бы один корабль!\n"); continue; }
@@ -262,8 +239,7 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
             printf("Ошибка: строка 1-10, столбец А-К.\n");
             continue;
         }
-
-        /* удаление корабля по клетке: размер 0 */
+         //удаление корабля по клетке: размер 0 
         if (razmer == 0)
         {
             udal = udalitKorabl(pole, a, b, vsego);
@@ -273,8 +249,7 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
         }
 
         if (razmer < 1 || razmer > 4) { printf("Ошибка: размер от 1 до 4.\n"); continue; }
-
-        /* нормализуем ориентацию к заглавной латинской */
+         //нормализуем ориентацию к заглавной латинской 
         if (orient >= 'a' && orient <= 'z') orient = (char)(orient - 32);
         if (orient != 'H' && orient != 'V')
         {
@@ -294,7 +269,6 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
             continue;
         }
 
-        /* ставим */
         for (i = 0; i < razmer; i++)
         {
             if (orient == 'H') pole[a][b + i] = 'O';
@@ -302,8 +276,7 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
         }
         (*vsego) += razmer;
         kolVo[razmer]++;
-
-        /* запоминаем в историю для отмены */
+         //запоминаем в историю для отмены 
         hA[kolVseh] = a;
         hB[kolVseh] = b;
         hR[kolVseh] = razmer;
@@ -313,9 +286,8 @@ void razmestit(char pole[SIZE1][SIZE1], const char* kto, int* vsego)
         vyvod(0);
     }
 }
-
-/* Мой выстрел.
-   Возвращает: 1 — выстрел сделан, 0 — пропуск хода, -1 — выход из игры */
+// Мой выстрел.
+   //Возвращает: 1 — выстрел сделан, 0 — пропуск хода, -1 — выход из игры
 int vashVystrel(void)
 {
     int a, b, j;
@@ -331,15 +303,13 @@ int vashVystrel(void)
 
         j = 0;
         while (stroka[j] == ' ' || stroka[j] == '\t') j++;
-
-        /* выход из игры */
+         //выход из игры 
         if (stroka[j] == 'Q' || stroka[j] == 'q')
         {
             if (sprositVykhod()) return -1;
             continue;
         }
-
-        /* пропуск хода */
+         //пропуск хода 
         if (stroka[j] == 'S' || stroka[j] == 's')
         {
             printf("Вы пропустили свой выстрел.\n");
@@ -361,13 +331,13 @@ int vashVystrel(void)
 
             if (e[a][b] == 'O')
             {
-                m[a][b] = 'X';      /* попадание */
+                m[a][b] = 'X';      // попадание
                 myHits++;
                 printf("ПОПАДАНИЕ!\n");
             }
             else
             {
-                m[a][b] = '#';      /* промах */
+                m[a][b] = '#';      // промах
                 printf("Мимо.\n");
             }
             return 1;
@@ -375,20 +345,19 @@ int vashVystrel(void)
         printf("Ошибка: строка 1-10, столбец А-К.\n");
     }
 }
-
-/* Выстрел противника, рандомная клетка, без повторов */
+ //Выстрел противника, рандомная клетка, без повторов 
 void hodProtivnika(void)
 {
     int a, b;
     do
     {
-        a = rand() % (SIZE1 - 2) + 1;   /* 1–10 */
-        b = rand() % (SIZE1 - 2) + 1;   /* 1–10 */
+        a = rand() % (SIZE1 - 2) + 1; 
+        b = rand() % (SIZE1 - 2) + 1; 
     } while (t[a][b] == '#' || t[a][b] == '%' || t[a][b] == 'X');
 
     if (t[a][b] == 'O')
     {
-        t[a][b] = '%';                 /* подбитая клетка */
+        t[a][b] = '%';                 // подбитая клетка
         enemyHits++;
         printf("Противник: %d %c — ПОПАДАНИЕ!\n", a, stolby[b - 1]);
     }
@@ -401,8 +370,8 @@ void hodProtivnika(void)
 
 int main(void)
 {
-    system("chcp 1251 > nul");      /* кодировка консоли: ввод и вывод в 1251 */
-    setlocale(LC_ALL, "Russian");   /* кириллица в консоли */
+    system("chcp 1251 > nul");      // кодировка консоли: ввод и вывод в 1251 
+    setlocale(LC_ALL, "Russian");   // кириллица в консоли
 
     simvoly();
     vyvod(0);
@@ -421,7 +390,7 @@ int main(void)
     {
         int res = vashVystrel();
 
-        if (res == -1) break;   /* выход из игры */
+        if (res == -1) break;   // выход из игры
 
         if (res == 0)
             printf("Противник стреляет, пока вы пропускаете ход!\n");
@@ -431,7 +400,6 @@ int main(void)
         printf("Счёт: вы попали %d из %d, противник %d из %d\n",
             myHits, enemyShips, enemyHits, myShips);
     }
-
     if (gameExit)
         printf("\nИгра прервана по вашему требованию.\n");
     else if (myHits >= enemyShips)
