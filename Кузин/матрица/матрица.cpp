@@ -1,0 +1,353 @@
+﻿#include <iostream>
+#include <stdlib.h>
+#include <stdio.h>
+#include <locale.h>
+#include <windows.h>
+#include <time.h>
+
+const int B_SIZE = 12;
+
+char t[B_SIZE][B_SIZE];
+char wrag[B_SIZE][B_SIZE];
+char ch = '0';  // корабль
+char ch2 = '#'; // промах
+char ch3 = '*'; // попадание
+
+struct ship {
+	bool isHor;
+	int x;
+	int y;
+	int razm;
+};
+
+ship odn = { true, 4, 7, 1 };
+ship dwu = { true, 7, 2, 2 };
+ship tri = { true, 1, 8, 3 };
+ship chetir = { true, 9, 3, 4 };
+
+void table() {
+	for (int k = 0; k < B_SIZE; k++) {
+		for (int j = 0; j < B_SIZE; j++) {
+			if (k == 0 || k == B_SIZE - 1) {
+				t[k][j] = '-';
+			}
+			else if (j == 0 || j == B_SIZE - 1) {
+				t[k][j] = '|';
+			}
+			else {
+				t[k][j] = '.';
+			}
+		}
+	}
+}
+
+void table2() {
+	for (int k = 0; k < B_SIZE; k++) {
+		for (int j = 0; j < B_SIZE; j++) {
+			if (k == 0 || k == B_SIZE - 1) {
+				wrag[k][j] = '-';
+			}
+			else if (j == 0 || j == B_SIZE - 1) {
+				wrag[k][j] = '|';
+			}
+			else {
+				wrag[k][j] = '.';
+			}
+		}
+	}
+}
+
+void vod() {
+	system("cls");
+	printf("     A Б В Г Д Е Ж З И К");
+	printf("			");
+	printf("     A Б В Г Д Е Ж З И К");
+	printf("\n");
+	for (int i = 0; i < B_SIZE; i++) {
+		if (i != 0 && i != 11) {
+			if (i == 10) {
+				printf("%d ", i);
+			}
+			else {
+				printf("%d  ", i);
+			}
+		}
+		else {
+			printf("   ");
+		}
+		for (int j = 0; j < B_SIZE; j++) {
+			printf("%c ", t[i][j]);
+		}
+		printf("			");
+		if (i != 0 && i != 11) {
+			if (i == 10) {
+				printf("%d ", i);
+			}
+			else {
+				printf("%d  ", i);
+			}
+		}
+		else {
+			printf("   ");
+		}
+		for (int k = 0; k < B_SIZE; k++) {
+			printf("%c ", wrag[i][k]);
+		}
+		printf("\n");
+	}
+}
+
+// 1. Функция проверки перенесена выше mena и Random_Ship_plase
+bool can_place_ship(ship* q, int x, int y, bool isHor) {
+	int razm = q->razm;
+	int end_x = isHor ? x + razm - 1 : x;
+	int end_y = isHor ? y : y + razm - 1;
+
+	if (x < 1 || y < 1 || end_x > 10 || end_y > 10) {
+		return false;
+	}
+
+	for (int row = y - 1; row <= end_y + 1; row++) {
+		for (int col = x - 1; col <= end_x + 1; col++) {
+			if (t[row][col] == ch) {
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+// 2. Функция теперь возвращает true, если корабль поставлен, и false — если нельзя
+bool mena(ship* z, int x, int y, bool ish) {
+	if (!can_place_ship(z, x, y, ish)) {
+		return false;
+	}
+
+	z->x = x;
+	z->y = y;
+	z->isHor = ish;
+
+	for (int i = 0; i < z->razm; i++) {
+		if (ish) {
+			t[y][x + i] = ch;
+		}
+		else {
+			t[y + i][x] = ch;
+		}
+	}
+	return true;
+}
+
+void popodanie() {
+	int v;
+	char q;
+	int m;
+	printf("1 - по врагу\n");
+	printf("2 - по мне\n");
+	printf("> ");
+	int h;
+	scanf_s("%d", &h);
+
+	printf("куда выстрелить (строка 1-10 и буква А-К)\n");
+	printf("Строка > ");
+	scanf_s("%d", &v);
+	printf("Буква > ");
+	scanf_s(" %c", &q, 1);
+
+	// Защита от выхода за пределы поля по вертикали
+	if (v < 1 || v > 10) {
+		printf("Неверная строка! Допустимо от 1 до 10.\n");
+		Sleep(1500);
+		return;
+	}
+
+	switch (q) {
+	case 'А': case 'а': m = 1; break;
+	case 'Б': case 'б': m = 2; break;
+	case 'В': case 'в': m = 3; break;
+	case 'Г': case 'г': m = 4; break;
+	case 'Д': case 'д': m = 5; break;
+	case 'Е': case 'е': m = 6; break;
+	case 'Ж': case 'ж': m = 7; break;
+	case 'З': case 'з': m = 8; break;
+	case 'И': case 'и': m = 9; break;
+	case 'К': case 'к': m = 10; break;
+	default:
+		printf("Неверная буква, выбран столбец А\n");
+		m = 1;
+		break;
+	}
+
+	if (h == 1) {
+		int g;
+		printf("1 - попал\n");
+		printf("2 - не попал\n");
+		printf("> ");
+		scanf_s("%d", &g);
+		if (g == 1) {
+			wrag[v][m] = ch3;
+		}
+		else if (g == 2) {
+			wrag[v][m] = ch2;
+		}
+		else {
+			printf("ERROR\n");
+			Sleep(1000);
+		}
+	}
+	else if (h == 2) {
+		if (t[v][m] == ch) {
+			t[v][m] = ch3;
+		}
+		else if (t[v][m] == '.') {
+			t[v][m] = ch2;
+		}
+		else {
+			printf("Сюда уже стреляли!\n");
+			Sleep(1000);
+		}
+	}
+}
+
+void Random_Ship_plase() {
+	table(); // Очищаем поле перед случайной расстановкой
+
+	int c1 = 0; // счетчик 1-палубных (нужно 4)
+	int c2 = 0; // счетчик 2-палубных (нужно 3)
+	int c3 = 0; // счетчик 3-палубных (нужно 2)
+	int c4 = 0; // счетчик 4-палубных (нужно 1)
+
+	// Ставим сначала крупные корабли, чтобы им точно хватило места
+	while (c4 < 1) {
+		int x = 1 + rand() % 10;
+		int y = 1 + rand() % 10;
+		bool ish = (rand() % 2 == 1);
+		if (mena(&chetir, x, y, ish)) {
+			c4++;
+		}
+	}
+	while (c3 < 2) {
+		int x = 1 + rand() % 10;
+		int y = 1 + rand() % 10;
+		bool ish = (rand() % 2 == 1);
+		if (mena(&tri, x, y, ish)) {
+			c3++;
+		}
+	}
+	while (c2 < 3) {
+		int x = 1 + rand() % 10;
+		int y = 1 + rand() % 10;
+		bool ish = (rand() % 2 == 1);
+		if (mena(&dwu, x, y, ish)) {
+			c2++;
+		}
+	}
+	while (c1 < 4) {
+		int x = 1 + rand() % 10;
+		int y = 1 + rand() % 10;
+		if (mena(&odn, x, y, true)) {
+			c1++;
+		}
+	}
+}
+
+void Ship_place() {
+	printf("какой поставить корабль (1-4)\n");
+	printf("> ");
+	int a;
+	scanf_s("%d", &a);
+
+	printf("введите координаты (строка 1-10 и буква А-К)\n");
+	int c;
+	int b;
+	char z;
+	printf("Строка > ");
+	scanf_s("%d", &b);
+	printf("Буква > ");
+	scanf_s(" %c", &z, 1);
+
+	switch (z) {
+	case 'А': case 'а': c = 1; break;
+	case 'Б': case 'б': c = 2; break;
+	case 'В': case 'в': c = 3; break;
+	case 'Г': case 'г': c = 4; break;
+	case 'Д': case 'д': c = 5; break;
+	case 'Е': case 'е': c = 6; break;
+	case 'Ж': case 'ж': c = 7; break;
+	case 'З': case 'з': c = 8; break;
+	case 'И': case 'и': c = 9; break;
+	case 'К': case 'к': c = 10; break;
+	default:
+		printf("Неверная буква, выбран столбец А\n");
+		c = 1;
+		break;
+	}
+
+	printf("горизонтально?\n");
+	printf("1 - да ; 2 - нет\n");
+	printf("> ");
+	int h;
+	scanf_s("%d", &h);
+	bool ish = (h == 1);
+
+	bool ok = false;
+	if (a == 1) ok = mena(&odn, c, b, ish);
+	else if (a == 2) ok = mena(&dwu, c, b, ish);
+	else if (a == 3) ok = mena(&tri, c, b, ish);
+	else if (a == 4) ok = mena(&chetir, c, b, ish);
+	else {
+		printf("Неверный размер корабля!\n");
+		Sleep(1500);
+		return;
+	}
+
+	if (!ok) {
+		printf("Нельзя поставить корабль сюда (касание или выход за поле)!\n");
+		Sleep(1500);
+	}
+}
+
+void main() {
+	srand((unsigned int)time(NULL)); // Инициализация генератора случайных чисел
+	SetConsoleCP(1251);
+	SetConsoleOutputCP(1251);
+	setlocale(LC_ALL, "Russian");
+	table();
+	table2();
+	vod();
+
+	while (true) {
+		char y;
+		printf("1 - поставить корабль\n");
+		printf("2 - выстрел\n");
+		printf("3 - выход\n");
+		printf("> ");
+		scanf_s(" %c", &y, 1);
+
+		if (y == '1') {
+			printf("1 - случайная расстановка\n");
+			printf("2 - расстановка вручную\n");
+			printf("> ");
+			int u;
+			scanf_s("%d", &u);
+			if (u == 1) {
+				Random_Ship_plase();
+				vod();
+			}
+			else if (u == 2) {
+				Ship_place();
+				vod();
+			}
+		}
+		else if (y == '2') {
+			popodanie();
+			vod();
+		}
+		else if (y == '3') {
+			break;
+		}
+		else {
+			printf("ERROR\n");
+		}
+	}
+}
