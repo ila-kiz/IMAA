@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <windows.h>
+#include <clocale>
 
 const int BOARD_SIZE = 12;
 const int SHIP_COUNT = 10;
@@ -371,6 +372,8 @@ int main() {
     // поддержва кирилицы
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
+    setlocale(LC_ALL, "ru-RU");
+
     srand(time(NULL));
 
     // включает цветной текст и управление курсором в консоли
