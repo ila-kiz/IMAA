@@ -7,11 +7,12 @@
 
 const int B_SIZE = 12;
 
-char t[B_SIZE][B_SIZE];
+char ti[B_SIZE][B_SIZE];
 char wrag[B_SIZE][B_SIZE];
-char ch = '0';  // корабль
-char ch2 = '#'; // промах
-char ch3 = '*'; // попадание
+char cim = '.';  // прочее заполнение
+char cim1 = '0';  // корабль
+char cim2 = '#'; // промах
+char cim3 = '*'; // попадание
 
 struct ship {
 	bool isHor;
@@ -29,13 +30,13 @@ void table() {
 	for (int k = 0; k < B_SIZE; k++) {
 		for (int j = 0; j < B_SIZE; j++) {
 			if (k == 0 || k == B_SIZE - 1) {
-				t[k][j] = '-';
+				ti[k][j] = '-';
 			}
 			else if (j == 0 || j == B_SIZE - 1) {
-				t[k][j] = '|';
+				ti[k][j] = '|';
 			}
 			else {
-				t[k][j] = '.';
+				ti[k][j] = cim;
 			}
 		}
 	}
@@ -51,7 +52,7 @@ void table2() {
 				wrag[k][j] = '|';
 			}
 			else {
-				wrag[k][j] = '.';
+				wrag[k][j] = cim;
 			}
 		}
 	}
@@ -76,7 +77,24 @@ void vod() {
 			printf("   ");
 		}
 		for (int j = 0; j < B_SIZE; j++) {
-			printf("%c ", t[i][j]);
+			if (ti[i][j] == '-' || ti[i][j] == '|') {
+				printf("\033[33m%c\033[0m ", ti[i][j]);
+			}
+			else if (ti[i][j] == '.') {
+				printf("\033[34m%c\033[0m ", ti[i][j]);
+			}
+			else if (ti[i][j] == '#') {
+				printf("\033[36m%c\033[0m ", ti[i][j]);
+			}
+			else if (ti[i][j] == '*') {
+				printf("\033[31m%c\033[0m ", ti[i][j]);
+			}
+			else if (ti[i][j] == '0') {
+				printf("\033[32m%c\033[0m ", ti[i][j]);
+			}
+			else {
+				printf("\033[36m%c\033[0m ", ti[i][j]);
+			}
 		}
 		printf("			");
 		if (i != 0 && i != 11) {
@@ -91,13 +109,30 @@ void vod() {
 			printf("   ");
 		}
 		for (int k = 0; k < B_SIZE; k++) {
-			printf("%c ", wrag[i][k]);
+			if (wrag[i][k] == '-' || wrag[i][k] == '|') {
+				printf("\033[33m%c\033[0m ", wrag[i][k]);
+			}
+			else if (wrag[i][k] == '.') {
+				printf("\033[34m%c\033[0m ", wrag[i][k]);
+			}
+			else if (wrag[i][k] == '#') {
+				printf("\033[36m%c\033[0m ", wrag[i][k]);
+			}
+			else if (wrag[i][k] == '*') {
+				printf("\033[31m%c\033[0m ", wrag[i][k]);
+			}
+			else if (wrag[i][k] == '0') {
+				printf("\033[32m%c\033[0m ", wrag[i][k]);
+			}
+			else {
+				printf("\033[36m%c\033[0m ", wrag[i][k]);
+			}
 		}
 		printf("\n");
 	}
 }
 
-// 1. Функция проверки перенесена выше mena и Random_Ship_plase
+
 bool can_place_ship(ship* q, int x, int y, bool isHor) {
 	int razm = q->razm;
 	int end_x = isHor ? x + razm - 1 : x;
@@ -109,7 +144,7 @@ bool can_place_ship(ship* q, int x, int y, bool isHor) {
 
 	for (int row = y - 1; row <= end_y + 1; row++) {
 		for (int col = x - 1; col <= end_x + 1; col++) {
-			if (t[row][col] == ch) {
+			if (ti[row][col] == cim1) {
 				return false;
 			}
 		}
@@ -117,7 +152,7 @@ bool can_place_ship(ship* q, int x, int y, bool isHor) {
 	return true;
 }
 
-// 2. Функция теперь возвращает true, если корабль поставлен, и false — если нельзя
+
 bool mena(ship* z, int x, int y, bool ish) {
 	if (!can_place_ship(z, x, y, ish)) {
 		return false;
@@ -129,10 +164,10 @@ bool mena(ship* z, int x, int y, bool ish) {
 
 	for (int i = 0; i < z->razm; i++) {
 		if (ish) {
-			t[y][x + i] = ch;
+			ti[y][x + i] = cim1;
 		}
 		else {
-			t[y + i][x] = ch;
+			ti[y + i][x] = cim1;
 		}
 	}
 	return true;
@@ -185,10 +220,10 @@ void popodanie() {
 		printf("> ");
 		scanf_s("%d", &g);
 		if (g == 1) {
-			wrag[v][m] = ch3;
+			wrag[v][m] = cim3;
 		}
 		else if (g == 2) {
-			wrag[v][m] = ch2;
+			wrag[v][m] = cim2;
 		}
 		else {
 			printf("ERROR\n");
@@ -196,11 +231,11 @@ void popodanie() {
 		}
 	}
 	else if (h == 2) {
-		if (t[v][m] == ch) {
-			t[v][m] = ch3;
+		if (ti[v][m] == cim1) {
+			ti[v][m] = cim3;
 		}
-		else if (t[v][m] == '.') {
-			t[v][m] = ch2;
+		else if (ti[v][m] == '.') {
+			ti[v][m] = cim2;
 		}
 		else {
 			printf("Сюда уже стреляли!\n");
@@ -210,14 +245,14 @@ void popodanie() {
 }
 
 void Random_Ship_plase() {
-	table(); // Очищаем поле перед случайной расстановкой
+	table(); 
 
-	int c1 = 0; // счетчик 1-палубных (нужно 4)
-	int c2 = 0; // счетчик 2-палубных (нужно 3)
-	int c3 = 0; // счетчик 3-палубных (нужно 2)
-	int c4 = 0; // счетчик 4-палубных (нужно 1)
+	int c1 = 0; 
+	int c2 = 0;
+	int c3 = 0; 
+	int c4 = 0;
 
-	// Ставим сначала крупные корабли, чтобы им точно хватило места
+
 	while (c4 < 1) {
 		int x = 1 + rand() % 10;
 		int y = 1 + rand() % 10;
@@ -308,7 +343,7 @@ void Ship_place() {
 }
 
 void main() {
-	srand((unsigned int)time(NULL)); // Инициализация генератора случайных чисел
+	srand((unsigned int)time(NULL)); 
 	SetConsoleCP(1251);
 	SetConsoleOutputCP(1251);
 	setlocale(LC_ALL, "Russian");
