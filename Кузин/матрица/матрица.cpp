@@ -10,9 +10,10 @@ const int B_SIZE = 12;
 char ti[B_SIZE][B_SIZE];
 char wrag[B_SIZE][B_SIZE];
 char cim = '.';  // прочее заполнение
-char cim1 = '0';  // корабль
+char cim1 = '0'; // корабль
 char cim2 = '#'; // промах
 char cim3 = '*'; // попадание
+int schet = 10;
 
 struct ship {
 	bool isHor;
@@ -25,6 +26,73 @@ ship odn = { true, 4, 7, 1 };
 ship dwu = { true, 7, 2, 2 };
 ship tri = { true, 1, 8, 3 };
 ship chetir = { true, 9, 3, 4 };
+
+// Вспомогательная рекурсивная функция для поиска целых палуб корабля
+bool has_intact_parts(char field[B_SIZE][B_SIZE], int x, int y, bool visited[B_SIZE][B_SIZE]) {
+	if (x < 1 || x > 10 || y < 1 || y > 10 || visited[y][x]) {
+		return false;
+	}
+
+	visited[y][x] = true;
+
+	// Если нашли хотя бы одну целую палубу — корабль ещё жив
+	if (field[y][x] == cim1) {
+		return true;
+	}
+
+	// Если клетка подбита, проверяем соседние клетки по горизонтали и вертикали
+	if (field[y][x] == cim3) {
+		return has_intact_parts(field, x + 1, y, visited) ||
+			has_intact_parts(field, x - 1, y, visited) ||
+			has_intact_parts(field, x, y + 1, visited) ||
+			has_intact_parts(field, x, y - 1, visited);
+	}
+
+	return false;
+}
+
+// Основная функция проверки: true — уничтожен, false — только ранен
+bool is_ship_sunk(char field[B_SIZE][B_SIZE], int x, int y) {
+	bool visited[B_SIZE][B_SIZE] = { false };
+	return !has_intact_parts(field, x, y, visited);
+}
+
+// Рекурсивная функция для обводки всех палуб уничтоженного корабля
+void outline_ship_dfs(char field[B_SIZE][B_SIZE], int x, int y, bool visited[B_SIZE][B_SIZE]) {
+	if (x < 1 || x > 10 || y < 1 || y > 10 || visited[y][x]) {
+		return;
+	}
+	if (field[y][x] != cim3) {
+		return;
+	}
+
+	visited[y][x] = true;
+
+	// Ставим символ промаха '#' во все 8 соседних клеток, если там пусто ('.')
+	for (int dy = -1; dy <= 1; dy++) {
+		for (int dx = -1; dx <= 1; dx++) {
+			int nx = x + dx;
+			int ny = y + dy;
+			if (nx >= 1 && nx <= 10 && ny >= 1 && ny <= 10) {
+				if (field[ny][nx] == cim) {
+					field[ny][nx] = cim2;
+				}
+			}
+		}
+	}
+
+	// Переходим к соседним подбитым палубам этого же корабля
+	outline_ship_dfs(field, x + 1, y, visited);
+	outline_ship_dfs(field, x - 1, y, visited);
+	outline_ship_dfs(field, x, y + 1, visited);
+	outline_ship_dfs(field, x, y - 1, visited);
+}
+
+// Запуск обводки уничтоженного корабля на указанном поле
+void outline_sunk_ship(char field[B_SIZE][B_SIZE], int x, int y) {
+	bool visited[B_SIZE][B_SIZE] = { false };
+	outline_ship_dfs(field, x, y, visited);
+}
 
 void table() {
 	for (int k = 0; k < B_SIZE; k++) {
@@ -130,8 +198,8 @@ void vod() {
 		}
 		printf("\n");
 	}
+	printf("\nОсталось ваших кораблей: %d\n\n", schet);
 }
-
 
 bool can_place_ship(ship* q, int x, int y, bool isHor) {
 	int razm = q->razm;
@@ -151,7 +219,6 @@ bool can_place_ship(ship* q, int x, int y, bool isHor) {
 	}
 	return true;
 }
-
 
 bool mena(ship* z, int x, int y, bool ish) {
 	if (!can_place_ship(z, x, y, ish)) {
@@ -189,13 +256,11 @@ void popodanie() {
 	printf("Буква > ");
 	scanf_s(" %c", &q, 1);
 
-	// Защита от выхода за пределы поля по вертикали
 	if (v < 1 || v > 10) {
 		printf("Неверная строка! Допустимо от 1 до 10.\n");
 		Sleep(1500);
 		return;
 	}
-
 	switch (q) {
 	case 'А': case 'а': m = 1; break;
 	case 'Б': case 'б': m = 2; break;
@@ -215,8 +280,9 @@ void popodanie() {
 
 	if (h == 1) {
 		int g;
-		printf("1 - попал\n");
+		printf("1 - попал (ранен)\n");
 		printf("2 - не попал\n");
+		printf("3 - попал (уничтожен)\n");
 		printf("> ");
 		scanf_s("%d", &g);
 		if (g == 1) {
@@ -224,6 +290,10 @@ void popodanie() {
 		}
 		else if (g == 2) {
 			wrag[v][m] = cim2;
+		}
+		else if (g == 3) {
+			wrag[v][m] = cim3;
+			outline_sunk_ship(wrag, m, v); // Обводим уничтоженный корабль врага
 		}
 		else {
 			printf("ERROR\n");
@@ -233,6 +303,18 @@ void popodanie() {
 	else if (h == 2) {
 		if (ti[v][m] == cim1) {
 			ti[v][m] = cim3;
+			if (is_ship_sunk(ti, m, v)) {
+				outline_sunk_ship(ti, m, v); // Обводим свой уничтоженный корабль
+				schet--;
+				printf("\033[31mКорабль УНИЧТОЖЕН!\033[0m\n");
+				if (schet == 0) {
+					printf("Все ваши корабли потоплены! Игра окончена.\n");
+				}
+			}
+			else {
+				printf("\033[33mКорабль РАНЕН!\033[0m\n");
+			}
+			Sleep(1000);
 		}
 		else if (ti[v][m] == '.') {
 			ti[v][m] = cim2;
@@ -245,13 +327,13 @@ void popodanie() {
 }
 
 void Random_Ship_plase() {
-	table(); 
+	table();
+	schet = 10;
 
-	int c1 = 0; 
+	int c1 = 0;
 	int c2 = 0;
-	int c3 = 0; 
+	int c3 = 0;
 	int c4 = 0;
-
 
 	while (c4 < 1) {
 		int x = 1 + rand() % 10;
@@ -342,8 +424,8 @@ void Ship_place() {
 	}
 }
 
-void main() {
-	srand((unsigned int)time(NULL)); 
+int main() {
+	srand((unsigned int)time(NULL));
 	SetConsoleCP(1251);
 	SetConsoleOutputCP(1251);
 	setlocale(LC_ALL, "Russian");
@@ -352,37 +434,38 @@ void main() {
 	vod();
 
 	while (true) {
-		char y;
+		char vibor;
 		printf("1 - поставить корабль\n");
 		printf("2 - выстрел\n");
 		printf("3 - выход\n");
 		printf("> ");
-		scanf_s(" %c", &y, 1);
+		scanf_s(" %c", &vibor, 1);
 
-		if (y == '1') {
+		if (vibor == '1') {
 			printf("1 - случайная расстановка\n");
 			printf("2 - расстановка вручную\n");
 			printf("> ");
-			int u;
-			scanf_s("%d", &u);
-			if (u == 1) {
+			int vibor2;
+			scanf_s("%d", &vibor2);
+			if (vibor2 == 1) {
 				Random_Ship_plase();
 				vod();
 			}
-			else if (u == 2) {
+			else if (vibor2 == 2) {
 				Ship_place();
 				vod();
 			}
 		}
-		else if (y == '2') {
+		else if (vibor == '2') {
 			popodanie();
 			vod();
 		}
-		else if (y == '3') {
+		else if (vibor == '3') {
 			break;
 		}
 		else {
 			printf("ERROR\n");
 		}
 	}
+	return 0;
 }
