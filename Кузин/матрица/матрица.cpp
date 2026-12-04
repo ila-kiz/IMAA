@@ -27,37 +27,29 @@ ship dwu = { true, 7, 2, 2 };
 ship tri = { true, 1, 8, 3 };
 ship chetir = { true, 9, 3, 4 };
 
-// Вспомогательная рекурсивная функция для поиска целых палуб корабля
+
 bool has_intact_parts(char field[B_SIZE][B_SIZE], int x, int y, bool visited[B_SIZE][B_SIZE]) {
 	if (x < 1 || x > 10 || y < 1 || y > 10 || visited[y][x]) {
 		return false;
 	}
-
 	visited[y][x] = true;
-
-	// Если нашли хотя бы одну целую палубу — корабль ещё жив
 	if (field[y][x] == cim1) {
 		return true;
 	}
-
-	// Если клетка подбита, проверяем соседние клетки по горизонтали и вертикали
 	if (field[y][x] == cim3) {
 		return has_intact_parts(field, x + 1, y, visited) ||
 			has_intact_parts(field, x - 1, y, visited) ||
 			has_intact_parts(field, x, y + 1, visited) ||
 			has_intact_parts(field, x, y - 1, visited);
 	}
-
 	return false;
 }
 
-// Основная функция проверки: true — уничтожен, false — только ранен
+
 bool is_ship_sunk(char field[B_SIZE][B_SIZE], int x, int y) {
 	bool visited[B_SIZE][B_SIZE] = { false };
 	return !has_intact_parts(field, x, y, visited);
 }
-
-// Рекурсивная функция для обводки всех палуб уничтоженного корабля
 void outline_ship_dfs(char field[B_SIZE][B_SIZE], int x, int y, bool visited[B_SIZE][B_SIZE]) {
 	if (x < 1 || x > 10 || y < 1 || y > 10 || visited[y][x]) {
 		return;
@@ -65,10 +57,7 @@ void outline_ship_dfs(char field[B_SIZE][B_SIZE], int x, int y, bool visited[B_S
 	if (field[y][x] != cim3) {
 		return;
 	}
-
 	visited[y][x] = true;
-
-	// Ставим символ промаха '#' во все 8 соседних клеток, если там пусто ('.')
 	for (int dy = -1; dy <= 1; dy++) {
 		for (int dx = -1; dx <= 1; dx++) {
 			int nx = x + dx;
@@ -80,19 +69,18 @@ void outline_ship_dfs(char field[B_SIZE][B_SIZE], int x, int y, bool visited[B_S
 			}
 		}
 	}
-
-	// Переходим к соседним подбитым палубам этого же корабля
 	outline_ship_dfs(field, x + 1, y, visited);
 	outline_ship_dfs(field, x - 1, y, visited);
 	outline_ship_dfs(field, x, y + 1, visited);
 	outline_ship_dfs(field, x, y - 1, visited);
 }
 
-// Запуск обводки уничтоженного корабля на указанном поле
+
 void outline_sunk_ship(char field[B_SIZE][B_SIZE], int x, int y) {
 	bool visited[B_SIZE][B_SIZE] = { false };
 	outline_ship_dfs(field, x, y, visited);
 }
+
 
 void table() {
 	for (int k = 0; k < B_SIZE; k++) {
@@ -110,6 +98,7 @@ void table() {
 	}
 }
 
+
 void table2() {
 	for (int k = 0; k < B_SIZE; k++) {
 		for (int j = 0; j < B_SIZE; j++) {
@@ -126,8 +115,12 @@ void table2() {
 	}
 }
 
+
 void vod() {
 	system("cls");
+	printf("   ------- Мое поле ------");
+	printf("			");
+	printf("   ------ Поле врага -----\n");
 	printf("     A Б В Г Д Е Ж З И К");
 	printf("			");
 	printf("     A Б В Г Д Е Ж З И К");
@@ -201,6 +194,7 @@ void vod() {
 	printf("\nОсталось ваших кораблей: %d\n\n", schet);
 }
 
+
 bool can_place_ship(ship* q, int x, int y, bool isHor) {
 	int razm = q->razm;
 	int end_x = isHor ? x + razm - 1 : x;
@@ -219,6 +213,7 @@ bool can_place_ship(ship* q, int x, int y, bool isHor) {
 	}
 	return true;
 }
+
 
 bool mena(ship* z, int x, int y, bool ish) {
 	if (!can_place_ship(z, x, y, ish)) {
@@ -239,6 +234,7 @@ bool mena(ship* z, int x, int y, bool ish) {
 	}
 	return true;
 }
+
 
 void popodanie() {
 	int v;
@@ -293,7 +289,7 @@ void popodanie() {
 		}
 		else if (g == 3) {
 			wrag[v][m] = cim3;
-			outline_sunk_ship(wrag, m, v); // Обводим уничтоженный корабль врага
+			outline_sunk_ship(wrag, m, v);
 		}
 		else {
 			printf("ERROR\n");
@@ -304,7 +300,7 @@ void popodanie() {
 		if (ti[v][m] == cim1) {
 			ti[v][m] = cim3;
 			if (is_ship_sunk(ti, m, v)) {
-				outline_sunk_ship(ti, m, v); // Обводим свой уничтоженный корабль
+				outline_sunk_ship(ti, m, v);
 				schet--;
 				printf("\033[31mКорабль УНИЧТОЖЕН!\033[0m\n");
 
@@ -326,6 +322,7 @@ void popodanie() {
 		}
 	}
 }
+
 
 void Random_Ship_plase() {
 	table();
@@ -368,6 +365,7 @@ void Random_Ship_plase() {
 		}
 	}
 }
+
 
 void Ship_place() {
 	printf("какой поставить корабль (1-4)\n");
