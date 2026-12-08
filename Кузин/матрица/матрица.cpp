@@ -431,16 +431,13 @@ int main() {
 	table();
 	table2();
 	vod();
-
 	while (true) {
-		char vibor;
+		int vibor4;
 		printf("1 - поставить корабль\n");
-		printf("2 - выстрел\n");
-		printf("3 - выход\n");
+		printf("2 - начать игру\n");
 		printf("> ");
-		scanf_s(" %c", &vibor, 1);
-
-		if (vibor == '1') {
+		scanf_s("%d", &vibor4);
+		if (vibor4 == 1) {
 			printf("1 - случайная расстановка\n");
 			printf("2 - расстановка вручную\n");
 			printf("> ");
@@ -455,11 +452,23 @@ int main() {
 				vod();
 			}
 		}
-		else if (vibor == '2') {
+		else if (vibor4 == 2) {
+			break;
+		}
+	}
+	vod();
+	while (true) {
+		char vibor;
+		printf("1 - выстрел\n");
+		printf("2 - закончить игру\n");
+		printf("> ");
+		scanf_s(" %c", &vibor, 1);
+
+		if (vibor == '1') {
 			popodanie();
 			vod();
 		}
-		else if (vibor == '3') {
+		else if (vibor == '2') {
 			break;
 		}
 		else {
