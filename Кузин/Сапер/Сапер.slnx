@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Сапер/Сапер.vcxproj" Id="29241e1c-46d4-4ba0-800e-9a4c5137f0e3" />
+</Solution>
