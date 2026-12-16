@@ -41,7 +41,7 @@ void vivod() {
 	system("cls");
 	for (int i = 0; i < SIZE; i++) {
 		if (i == 0 || i == SIZE - 1) {
-			printf("    X  ");
+			printf("    Y  ");
 		}
 		else {
 			printf("%d ", i);	
@@ -50,7 +50,7 @@ void vivod() {
 	printf("\n");
 	for (int i = 0; i < SIZE; i++) {
 		if (i == 0 || i == SIZE - 1) {
-			printf("Y    ");
+			printf("X    ");
 		}
 		if (i != 0 && i != SIZE - 1) {
 			if (i < 10) {
