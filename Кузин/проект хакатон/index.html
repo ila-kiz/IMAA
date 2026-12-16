@@ -24,11 +24,12 @@
             <p>Площадка для поиска разработчиков, дизайнеров и аналитиков на хакатоны, учебные проекты и стартапы.</p>
             
             <div class="filters" id="filters">
-                <button class="filter-btn active" onclick="filterProjects('all', this)">Все роли</button>
-                <button class="filter-btn" onclick="filterProjects('Frontend', this)">Frontend</button>
-                <button class="filter-btn" onclick="filterProjects('Backend', this)">Backend</button>
-                <button class="filter-btn" onclick="filterProjects('Design', this)">UX/UI Дизайн</button>
-                <button class="filter-btn" onclick="filterProjects('ML / AI', this)">ML / AI</button>
+                <button class="filter-btn active" onclick="filterProjects('all', this)">Все специалисты</button>
+                <button class="filter-btn" onclick="filterProjects('Вёрстка и интерфейс', this)">Вёрстка и интерфейс</button>
+                <button class="filter-btn" onclick="filterProjects('Сервер и логика', this)">Сервер и логика</button>
+                <button class="filter-btn" onclick="filterProjects('Дизайн и оформление', this)">Дизайн и оформление</button>
+                <button class="filter-btn" onclick="filterProjects('Нейросети и данные', this)">Нейросети и данные</button>
+                <button class="filter-btn" onclick="filterProjects('Тексты и презентация', this)">Тексты и презентация</button>
             </div>
         </div>
     </section>
@@ -56,18 +57,19 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="role">Кого ищете (основная роль)</label>
+                    <label for="role">Кто нужен в команду</label>
                     <select id="role">
-                        <option value="Frontend">Frontend-разработчик</option>
-                        <option value="Backend">Backend-разработчик</option>
-                        <option value="Design">UX/UI Дизайнер</option>
-                        <option value="ML / AI">ML / AI специалист</option>
+                        <option value="Вёрстка и интерфейс">Вёрстка и интерфейс (создание страниц и кнопок)</option>
+                        <option value="Сервер и логика">Сервер и логика (базы данных и обработка)</option>
+                        <option value="Дизайн и оформление">Дизайн и оформление (макеты, стиль, картинки)</option>
+                        <option value="Нейросети и данные">Нейросети и данные (ИИ, аналитика, Python)</option>
+                        <option value="Тексты и презентация">Тексты и презентация (описание, защита, идеи)</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="tags">Стек технологий (через запятую)</label>
-                    <input type="text" id="tags" required placeholder="React, Python, Figma">
+                    <label for="tags">Нужные навыки или программы (через запятую)</label>
+                    <input type="text" id="tags" required placeholder="HTML, CSS, Figma, Презентации">
                 </div>
 
                 <div class="form-group">
@@ -89,7 +91,6 @@
     </div>
 
     <script>
-        // Загружаем сохранённые пользователем проекты (если их нет — массив пустой)
         let projects = JSON.parse(localStorage.getItem('teamfinder_projects')) || [];
         let myProjectIds = JSON.parse(localStorage.getItem('teamfinder_my_ids')) || [];
         let currentFilter = 'all';
