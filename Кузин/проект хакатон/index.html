@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeamFinder — Поиск участников в проект</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <div class="logo">
+                <div class="logo-icon">T</div>
+                <span>TeamFinder</span>
+            </div>
+            <button class="btn btn-primary" onclick="toggleModal(true)">+ Разместить проект</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container hero-inner">
+            <h1>Найди команду мечты для своего проекта</h1>
+            <p>Площадка для поиска разработчиков, дизайнеров и аналитиков на хакатоны, учебные проекты и стартапы.</p>
+            
+            <div class="filters" id="filters">
+                <button class="filter-btn active" onclick="filterProjects('all', this)">Все роли</button>
+                <button class="filter-btn" onclick="filterProjects('Frontend', this)">Frontend</button>
+                <button class="filter-btn" onclick="filterProjects('Backend', this)">Backend</button>
+                <button class="filter-btn" onclick="filterProjects('Design', this)">UX/UI Дизайн</button>
+                <button class="filter-btn" onclick="filterProjects('ML / AI', this)">ML / AI</button>
+            </div>
+        </div>
+    </section>
+
+    <main class="container main-content">
+        <div class="section-header">
+            <h2>Актуальные проекты (<span id="project-count">0</span>)</h2>
+        </div>
+
+        <div id="projects-grid" class="projects-grid"></div>
+    </main>
+
+    <!-- Модальное окно -->
+    <div id="modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Новый проект</h3>
+                <button class="close-btn" onclick="toggleModal(false)">&times;</button>
+            </div>
+            
+            <form id="project-form" onsubmit="addProject(event)">
+                <div class="form-group">
+                    <label for="title">Название проекта</label>
+                    <input type="text" id="title" required placeholder="Например: Трекер привычек с ИИ">
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Кого ищете (основная роль)</label>
+                    <select id="role">
+                        <option value="Frontend">Frontend-разработчик</option>
+                        <option value="Backend">Backend-разработчик</option>
+                        <option value="Design">UX/UI Дизайнер</option>
+                        <option value="ML / AI">ML / AI специалист</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tags">Стек технологий (через запятую)</label>
+                    <input type="text" id="tags" required placeholder="React, Python, Figma">
+                </div>
+
+                <div class="form-group">
+                    <label for="desc">Описание задачи</label>
+                    <textarea id="desc" rows="3" required placeholder="Кратко опишите суть проекта и задачи..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Номер телефона в MAX</label>
+                    <input type="tel" id="phone" required placeholder="+7 (999) 123-45-67">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="toggleModal(false)">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Опубликовать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Загружаем сохранённые пользователем проекты (если их нет — массив пустой)
+        let projects = JSON.parse(localStorage.getItem('teamfinder_projects')) || [];
+        let myProjectIds = JSON.parse(localStorage.getItem('teamfinder_my_ids')) || [];
+        let currentFilter = 'all';
+
+        function saveToStorage() {
+            localStorage.setItem('teamfinder_projects', JSON.stringify(projects));
+            localStorage.setItem('teamfinder_my_ids', JSON.stringify(myProjectIds));
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const countSpan = document.getElementById('project-count');
+            grid.innerHTML = '';
+
+            const filtered = currentFilter === 'all' 
+                ? projects 
+                : projects.filter(p => p.role === currentFilter);
+
+            countSpan.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <p>Пока нет активных проектов.</p>
+                        <span>Нажмите «+ Разместить проект», чтобы создать первую заявку.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(project => {
+                const tagsHtml = project.tags.map(tag => 
+                    `<span class="tag">${tag.trim()}</span>`
+                ).join('');
+
+                const rawPhone = project.phone || '';
+                const cleanPhone = rawPhone.replace(/[^\d+]/g, '');
+
+                const isOwner = myProjectIds.includes(project.id);
+                const deleteBtnHtml = isOwner 
+                    ? `<button class="delete-btn" onclick="deleteProject(${project.id})" title="Удалить моё объявление">Удалить</button>` 
+                    : '';
+
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="card-badges">
+                            <span class="role-badge">Нужен: ${project.role}</span>
+                            <div class="card-actions-top">
+                                <span class="status-text">${project.status}</span>
+                                ${deleteBtnHtml}
+                            </div>
+                        </div>
+                        <h3 class="card-title">${project.title}</h3>
+                        <p class="card-desc">${project.desc}</p>
+                    </div>
+                    <div class="card-bottom">
+                        <div class="tags-list">${tagsHtml}</div>
+                        <div class="card-footer">
+                            <span class="contact-info">MAX: <strong>${rawPhone}</strong></span>
+                            <a href="https://max.ru" target="_blank" rel="noopener noreferrer" onclick="openMaxWithPhone('${cleanPhone}')" class="reply-link">Открыть в MAX →</a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openMaxWithPhone(phone) {
+            if (navigator.clipboard && phone) {
+                navigator.clipboard.writeText(phone).then(() => {
+                    alert(`Номер ${phone} скопирован! Вставьте его в поиск контактов в открывшемся MAX.`);
+                }).catch(() => {});
+            }
+        }
+
+        function filterProjects(role, btnElement) {
+            currentFilter = role;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderProjects();
+        }
+
+        function toggleModal(show) {
+            const modal = document.getElementById('modal');
+            if (show) {
+                modal.classList.add('open');
+            } else {
+                modal.classList.remove('open');
+            }
+        }
+
+        function addProject(e) {
+            e.preventDefault();
+            const projectId = Date.now();
+            const newProject = {
+                id: projectId,
+                title: document.getElementById('title').value,
+                role: document.getElementById('role').value,
+                tags: document.getElementById('tags').value.split(','),
+                desc: document.getElementById('desc').value,
+                phone: document.getElementById('phone').value.trim(),
+                status: "Новый"
+            };
+
+            projects.unshift(newProject);
+            myProjectIds.push(projectId);
+            saveToStorage();
+            
+            document.getElementById('project-form').reset();
+            toggleModal(false);
+            renderProjects();
+        }
+
+        function deleteProject(id) {
+            if (!myProjectIds.includes(id)) return;
+            
+            if (confirm('Вы уверены, что хотите удалить это объявление?')) {
+                projects = projects.filter(p => p.id !== id);
+                myProjectIds = myProjectIds.filter(myId => myId !== id);
+                saveToStorage();
+                renderProjects();
+            }
+        }
+
+        renderProjects();
+    </script>
+</body>
+</html>
