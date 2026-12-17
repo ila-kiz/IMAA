@@ -1,446 +1,481 @@
 #include <iostream>
-#include <cstdio>   // Для printf и scanf
+#include <cstdio>   // Р”Р»СЏ printf Рё scanf
 #include <windows.h>
 #include <cstdlib>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <locale.h> // библиотека для русского языка
+#include <locale.h> // Р±РёР±Р»РёРѕС‚РµРєР° РґР»СЏ СЂСѓСЃСЃРєРѕРіРѕ СЏР·С‹РєР°
 
-const int h = 11; // высота
-const int w = 11; // ширина
-char arry[h][w]; //поле
-char fru[h][w]; // второе поле
-int choice; // выбор для меню
+const int h = 10; // РІС‹СЃРѕС‚Р°
+const int w = 10; // С€РёСЂРёРЅР°
+char arry[h][w]; //РїРѕР»Рµ
+char fru[h][w]; // РІС‚РѕСЂРѕРµ РїРѕР»Рµ
+int choice; // РІС‹Р±РѕСЂ РґР»СЏ РјРµРЅСЋ
 const int num = 10;
-int count = 0;
-int enemyCount = 20; // сколько клеток кораблей противника ещё не потоплено
+int count = 0; // СЃС‡РµС‚С‡РёРє
+int enemyCount = 20; // СЃРєРѕР»СЊРєРѕ РєР»РµС‚РѕРє РєРѕСЂР°Р±Р»РµР№ РїСЂРѕС‚РёРІРЅРёРєР° РµС‰С‘ РЅРµ РїРѕС‚РѕРїР»РµРЅРѕ
 
 int shipR = 0, shipC = 0;
 int row = 0, col = 0;
 
 void clear()
 {
- system("cls"); // Функция очистки
+    system("cls"); // Р¤СѓРЅРєС†РёСЏ РѕС‡РёСЃС‚РєРё
 }
 
 void line()
 {
- // Все клетки поля свободны, включая A1 и крайние строки/столбцы
- for (int i = 0; i < h; i++) {
-  for (int j = 0; j < w; j++) {
-   arry[i][j] = fru[i][j] = '.';
-  }
- }
+// Р’СЃРµ РєР»РµС‚РєРё РїРѕР»СЏ СЃРІРѕР±РѕРґРЅС‹, РІРєР»СЋС‡Р°СЏ A1 Рё РєСЂР°Р№РЅРёРµ СЃС‚СЂРѕРєРё/СЃС‚РѕР»Р±С†С‹
+    for (int i = 0; i < h; i++) 
+    {
+        for (int j = 0; j < w; j++) 
+        {
+        arry[i][j] = fru[i][j] = '.';
+        }
+    }
 }
 
-void draw()
-{
- printf("   "); // Заголовок столбцов (буквы А–К )
- for (int j = 0; j < w; j++) {
-  printf(" %c ", (char)(192 + j));
- }
- printf("\n");
+void draw() {
+    const char cols[] = "РђР‘Р’Р“Р”Р•Р–Р—РРљ"; // 10 Р±СѓРєРІ Р±РµР· Р™
 
- for (int i = 0; i < h; i++) {
-  printf("%2d ", i + 1); // Номер строки слева 
-  for (int j = 0; j < w; j++) {
-   printf(" %c ", arry[i][j]);
-  }
-  printf("\n");
- }
+    printf("   "); // Р—Р°РіРѕР»РѕРІРѕРє СЃС‚РѕР»Р±С†РѕРІ (РђвЂ“Рљ Р±РµР· Р™)
+    for (int j = 0; j < w; j++) {
+        printf(" %c ", cols[j]);
+    }
+    printf("\n");
 
- printf("\n");
+    for (int i = 0; i < h; i++) {
+        printf("%2d ", i + 1); // РќРѕРјРµСЂ СЃС‚СЂРѕРєРё СЃР»РµРІР°
+        for (int j = 0; j < w; j++) {
+            printf(" %c ", arry[i][j]);
+        }
+        printf("\n");
+    }
 
- printf("   "); // Второе поле
- for (int j = 0; j < w; j++) {
-  printf(" %c ", (char)(192 + j));
- }
- printf("\n");
+    printf("\n");
 
- for (int i = 0; i < h; i++) {
-  printf("%2d ", i + 1);
-  for (int j = 0; j < w; j++) {
-   printf(" %c ", fru[i][j]);
-  }
-  printf("\n");
- }
+    printf("   "); // Р’С‚РѕСЂРѕРµ РїРѕР»Рµ
+    for (int j = 0; j < w; j++) {
+        printf(" %c ", cols[j]);
+    }
+    printf("\n");
+
+    for (int i = 0; i < h; i++) {
+        printf("%2d ", i + 1);
+        for (int j = 0; j < w; j++) {
+            printf(" %c ", fru[i][j]);
+        }
+        printf("\n");
+    }
 }
 
 bool menu()
 {
- int choice;
- while (true)
- {
-  printf("\n Введите цифру (1 - Начать; 0 - выход): ");
-  scanf_s("%d", &choice);
+    int choice;
+    while (true)
+    {
+        printf("\n Р’РІРµРґРёС‚Рµ С†РёС„СЂСѓ (1 - РќР°С‡Р°С‚СЊ; 0 - РІС‹С…РѕРґ): ");
+        scanf_s("%d", &choice);
 
-  if (choice == 1) { return true; }
+        if (choice == 1) { return true; }
 
-  else if (choice == 0) { return false; }
-  else
-  {
-   printf("Ошибка! Вы ввели не ту цифру.");
-   Sleep(2000);
-  }
- }
+        else if (choice == 0) { return false; }
+        else
+    {
+        printf("РћС€РёР±РєР°! Р’С‹ РІРІРµР»Рё РЅРµ С‚Сѓ С†РёС„СЂСѓ.");
+        Sleep(2000);
+    }
+    }
 }
 
 int first()
 {
- int who;
- while (true)
- {
-  printf("\n Кто ходит первым? (1 - противник, 2 - пользователь): ");
-  scanf_s("%d", &who);
+    int who;
+    while (true)
+    {
+        printf("\n РљС‚Рѕ С…РѕРґРёС‚ РїРµСЂРІС‹Рј? (1 - РїСЂРѕС‚РёРІРЅРёРє, 2 - РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ): ");
+        scanf_s("%d", &who);
 
-  if (who == 1 || who == 2)
-  {
-   return who;
-  }
-  printf("Ошибка! Введите 1 или 2.");
-  Sleep(1500);
- }
+        if (who == 1 || who == 2)
+        {
+            return who;
+        }
+        printf("РћС€РёР±РєР°! Р’РІРµРґРёС‚Рµ 1 РёР»Рё 2.");
+        Sleep(1500);
+    }
 }
 
-int letter(char ch)
-{
- // коды букв в кодировке 1251. А-К = 192-202, а-к = 224-234
- if ((unsigned char)ch >= 192 && (unsigned char)ch <= 202) {
-  return (unsigned char)ch - 192;
- }
- if ((unsigned char)ch >= 224 && (unsigned char)ch <= 234) {
-  return (unsigned char)ch - 224;
- }
- return -1; // не буква А-К
+int letter(char ch) {
+    if (ch >= 'Рђ' && ch <= 'Р') {
+        return ch - 'Рђ';
+    }
+    if (ch == 'Рљ') {
+        return 9; // РёРЅРґРµРєСЃ РїРѕСЃР»РµРґРЅРµРіРѕ СЃС‚РѕР»Р±С†Р° (РІРјРµСЃС‚Рѕ 10)
+    }
+    if (ch >= 'Р°' && ch <= 'Рё') {
+        return ch - 'Р°';
+    }
+    if (ch == 'Рє') {
+        return 9;
+    }
+    return -1; // РЅРµ Р±СѓРєРІР° Рђ-Рљ
 }
 
 void random()
 {
- int ships[] = { 4, 3, 3, 2, 2, 2, 1, 1, 1, 1 }; //корабли: 1 четырёхпалубный, 2 трёхпалубных, 3 двухпалубных, 4 однопалубных
- int num = 10;
- int placed = 0;
+    int ships[] = { 4, 3, 3, 2, 2, 2, 1, 1, 1, 1 }; //РєРѕСЂР°Р±Р»Рё: 1 С‡РµС‚С‹СЂС‘С…РїР°Р»СѓР±РЅС‹Р№, 2 С‚СЂС‘С…РїР°Р»СѓР±РЅС‹С…, 3 РґРІСѓС…РїР°Р»СѓР±РЅС‹С…, 4 РѕРґРЅРѕРїР°Р»СѓР±РЅС‹С…
+    int num = 10;
+    int placed = 0;
 
- while (placed < num) {
-  int length = ships[placed];
-  int ver = rand() % 2; // 1 - вертикально, 0 - горизонтально
-  int r, c;
-
-  // Генерируем координаты по всему полю (индексы от 0 до 10)
-  if (ver == 1) {
-   r = rand() % (h - length + 1); // чтобы корабль не вылез за нижнюю границу
-   c = rand() % w;
-  }
-  else {
-   r = rand() % h;
-   c = rand() % (w - length + 1); // чтобы корабль не вылез за правую границу
-  }
-
-  bool canPlace = true;
-  if (ver == 1)
-  {
-   for (int i = r - 1; i <= r + length; i++)
-   {
-    for (int j = c - 1; j <= c + 1; j++)
+    while (placed < num) 
     {
-     if (i < 0 || j < 0 || i >= h || j >= w)
-     {
-      continue;
-     }
-     if (arry[i][j] == '#')
-     {
-      canPlace = false;
-     }
+        int length = ships[placed];
+        int ver = rand() % 2; // 1 - РІРµСЂС‚РёРєР°Р»СЊРЅРѕ, 0 - РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕ
+        int r, c;
+
+        if (ver == 1) 
+        {
+            r = rand() % (h - length + 1); // С‡С‚РѕР±С‹ РєРѕСЂР°Р±Р»СЊ РЅРµ РІС‹Р»РµР· Р·Р° РЅРёР¶РЅСЋСЋ РіСЂР°РЅРёС†Сѓ
+            c = rand() % w;
+        }
+        else 
+        {
+            r = rand() % h;
+            c = rand() % (w - length + 1); // С‡С‚РѕР±С‹ РєРѕСЂР°Р±Р»СЊ РЅРµ РІС‹Р»РµР· Р·Р° РїСЂР°РІСѓСЋ РіСЂР°РЅРёС†Сѓ
+        }
+
+        bool canPlace = true;
+        if (ver == 1)
+        {
+            for (int i = r - 1; i <= r + length; i++)
+            {
+                for (int j = c - 1; j <= c + 1; j++)
+                {
+                    if (i < 0 || j < 0 || i >= h || j >= w)
+                    {
+                        continue;
+                    }
+                    if (arry[i][j] == '#')
+                    {
+                        canPlace = false;
+                    }
+                }
+            }
+        if (canPlace)
+        {
+            for (int i = 0; i < length; i++)
+            {
+                arry[r + i][c] = '#';
+            }
+            count += length;
+            placed++;
+        }
     }
-   }
-   if (canPlace)
-   {
-    for (int i = 0; i < length; i++)
+    else
     {
-     arry[r + i][c] = '#';
+    for (int i = r - 1; i <= r + 1; i++)
+    {
+        for (int j = c - 1; j <= c + length; j++)
+        {
+            if (i < 0 || j < 0 || i >= h || j >= w)
+            {
+                continue;
+            }
+        if (arry[i][j] == '#')
+        {
+            canPlace = false;
+        }
+        }
     }
+    if (canPlace)
+    {
+        for (int i = 0; i < length; i++)
+        {
+            arry[r][c + i] = '#';
+        }
     count += length;
     placed++;
-   }
-  }
-  else
-  {
-   for (int i = r - 1; i <= r + 1; i++)
-   {
-    for (int j = c - 1; j <= c + length; j++)
-    {
-     if (i < 0 || j < 0 || i >= h || j >= w)
-     {
-      continue;
-     }
-     if (arry[i][j] == '#')
-     {
-      canPlace = false;
-     }
     }
-   }
-   if (canPlace)
-   {
-    for (int i = 0; i < length; i++)
-    {
-     arry[r][c + i] = '#';
     }
-    count += length;
-    placed++;
-   }
-  }
- }
+    }
 }
 
 void boat()
 {
- int place = 0;
- char ch;
- int left[5] = { 0, 4, 3, 2, 1 }; // сколько осталось кораблей длиной 1, 2, 3, 4
- clear();
- printf("Сколько кораблей вы хотите выставить? (от 1 до 10): ");
- scanf_s("%d", &place);
- while (place < 1 || place > 10) {
-  printf("Ошибка! Введите число от 1 до 10: ");
-  scanf_s("%d", &place);
- }
+    int place = 0;
+    char ch;
+    int left[5] = { 0, 4, 3, 2, 1 }; // СЃРєРѕР»СЊРєРѕ РѕСЃС‚Р°Р»РѕСЃСЊ РєРѕСЂР°Р±Р»РµР№ РґР»РёРЅРѕР№ 1, 2, 3, 4
+    int isMorizontal;
 
- while (place > 0) {
-  int r = -1, c = -1, length,
-
-
-izontal;
-  clear();
-  draw();
-  printf("\nТаблица кораблей:\n");
-  printf("\n Введите строку (1-11): ");
-  scanf_s("%d", &row);
-  r = row - 1;
-
-  printf("\n Введите столбик (А - К): ");
-  scanf_s(" %c", &ch, 1);
-  c = letter(ch);
-
-  printf("\n Введите длину (1-4): ");
-  scanf_s("%d", &length);
-  printf("\n Ориентация (1 - вертикально, 0 - горизонтально): ");
-  scanf_s("%d", &isMorizontal);
-
-  if (length >= 1 && length <= 4 && left[length] == 0) {
-   printf("Error! Корабли такой длины закончились.\n");
-   Sleep(1500);
-   continue;
-  }
-
-  bool canPlace = true;
-  if (length >= 1 && length <= 4 && isMorizontal == 1 && r >= 0 && r + length - 1 <= h - 1 && c >= 0 && c <= w - 1) {
-   for (int i = r - 1; i <= r + length; i++) {
-    for (int j = c - 1; j <= c + 1; j++) {
-     if (i < 0 || j < 0 || i >= h || j >= w) continue;
-     if (arry[i][j] == '#') canPlace = false;
+    clear();
+    printf("РЎРєРѕР»СЊРєРѕ РєРѕСЂР°Р±Р»РµР№ РІС‹ С…РѕС‚РёС‚Рµ РІС‹СЃС‚Р°РІРёС‚СЊ? (РѕС‚ 1 РґРѕ 10): ");
+    scanf_s("%d", &place);
+    while (place < 1 || place > 10) 
+    {
+        printf("РћС€РёР±РєР°! Р’РІРµРґРёС‚Рµ С‡РёСЃР»Рѕ РѕС‚ 1 РґРѕ 10: ");
+        scanf_s("%d", &place);
     }
-   }
-   if (canPlace) {
-    for (int i = 0; i < length; i++) arry[r + i][c] = '#';
-    count += length;
-    left[length]--;
-    place--;
-   }
-   else {
-    printf("Error! Клетки рядом или уже заняты.\n");
-    Sleep(1500);
-   }
-  }
-  else if (length >= 1 && length <= 4 && isMorizontal == 0 && r >= 0 && r <= h - 1 && c >= 0 && c + length - 1 <= w - 1) {
-   for (int i = r - 1; i <= r + 1; i++) {
-    for (int j = c - 1; j <= c + length; j++) {
-     if (i < 0 || j < 0 || i >= h || j >= w) continue;
-     if (arry[i][j] == '#') canPlace = false;
+
+    while (place > 0) 
+    {
+        int r = -1, c = -1, length,
+
+        izontal;
+        clear();
+        draw();
+        printf("\nРўР°Р±Р»РёС†Р° РєРѕСЂР°Р±Р»РµР№:\n");
+        printf("\n Р’РІРµРґРёС‚Рµ СЃС‚СЂРѕРєСѓ (1-10): ");
+        scanf_s("%d", &row);
+        r = row - 1;
+
+        printf("\n Р’РІРµРґРёС‚Рµ СЃС‚РѕР»Р±РёРє (Рђ - Р™): ");
+        scanf_s(" %c", &ch, 1);
+        c = letter(ch);
+
+        printf("\n Р’РІРµРґРёС‚Рµ РґР»РёРЅСѓ (1-4): ");
+        scanf_s("%d", &length);
+        printf("\n РћСЂРёРµРЅС‚Р°С†РёСЏ (1 - РІРµСЂС‚РёРєР°Р»СЊРЅРѕ, 0 - РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕ): ");
+        scanf_s("%d", &isMorizontal);
+
+        if (length >= 1 && length <= 4 && left[length] == 0) 
+        {
+            printf("Error! РљРѕСЂР°Р±Р»Рё С‚Р°РєРѕР№ РґР»РёРЅС‹ Р·Р°РєРѕРЅС‡РёР»РёСЃСЊ.\n");
+            Sleep(1500);
+            continue;
+        }
+
+        bool canPlace = true;
+        if (length >= 1 && length <= 4 && isMorizontal == 1 && r >= 0 && r + length - 1 <= h - 1 && c >= 0 && c <= w - 1) 
+        {
+            for (int i = r - 1; i <= r + length; i++) 
+            {
+                for (int j = c - 1; j <= c + 1; j++) 
+                {
+                    if (i < 0 || j < 0 || i >= h || j >= w) { continue; }
+                    if (arry[i][j] == '#') { canPlace = false; }
+                }
+            }
+            if (canPlace) 
+            {
+                for (int i = 0; i < length; i++) { arry[r + i][c] = '#';}
+                count += length;
+                left[length]--;
+                place--;
+            }
+            else 
+            {
+                printf("Error! РљР»РµС‚РєРё СЂСЏРґРѕРј РёР»Рё СѓР¶Рµ Р·Р°РЅСЏС‚С‹.\n");
+                Sleep(1500);
+            }
     }
-   }
-   if (canPlace) {
-    for (int i = 0; i < length; i++) arry[r][c + i] = '#';
-    count += length;
-    left[length]--;
-    place--;
-   }
-   else {
-    printf("Error! Клетки рядом или уже заняты.\n");
-    Sleep(1500);
-   }
-  }
-  else {
-   printf("Error! Выход за границы поля или неверная длина.\n");
-   Sleep(1500);
-  }
- }
+    else if (length >= 1 && length <= 4 && isMorizontal == 0 && r >= 0 && r <= h - 1 && c >= 0 && c + length - 1 <= w - 1) 
+        {
+            for (int i = r - 1; i <= r + 1; i++) 
+            {
+                for (int j = c - 1; j <= c + length; j++) 
+                {
+                    if (i < 0 || j < 0 || i >= h || j >= w) { continue; }
+                    if (arry[i][j] == '#') canPlace = false;
+                }
+            }
+            if (canPlace) 
+            {
+                for (int i = 0; i < length; i++) { arry[r][c + i] = '#'; }
+                count += length;
+                left[length]--;
+                place--;
+            }
+            else 
+            {
+                printf("Error! РљР»РµС‚РєРё СЂСЏРґРѕРј РёР»Рё СѓР¶Рµ Р·Р°РЅСЏС‚С‹.\n");
+                Sleep(1500);
+            }
+    }
+    else 
+    {
+        printf("Error! Р’С‹С…РѕРґ Р·Р° РіСЂР°РЅРёС†С‹ РїРѕР»СЏ РёР»Рё РЅРµРІРµСЂРЅР°СЏ РґР»РёРЅР°.\n");
+        Sleep(1500);
+    }
+    }
 }
 
 bool Player()
 {
- char cf;
- int answer;
- int r, c;
+    char cf;
+    int answer;
+    int r, c;
 
- while (true) {
-  r = -1;
-  c = -1;
-  printf("\nВаш ход (выстрел по полю противника): ");
-  printf("\n Введите строку (1-11): ");
-  scanf_s("%d", &row);
-  r = row - 1;
+    while (true) 
+    {
+        r = -1;
+        c = -1;
+        printf("\nР’Р°С€ С…РѕРґ (РІС‹СЃС‚СЂРµР» РїРѕ РїРѕР»СЋ РїСЂРѕС‚РёРІРЅРёРєР°): ");
+        printf("\n Р’РІРµРґРёС‚Рµ СЃС‚СЂРѕРєСѓ (1-10): ");
+        scanf_s("%d", &row);
+        r = row - 1;
 
-  printf("\n Введите столбик (А - К): ");
-  scanf_s(" %c", &cf, 1);
-  c = letter(cf);
+        printf("\n Р’РІРµРґРёС‚Рµ СЃС‚РѕР»Р±РёРє (Рђ - Рљ): ");
+        scanf_s(" %c", &cf, 1);
+        c = letter(cf);
 
-  if (r < 0 || r >= h || c < 0 || c >= w) {
-   printf("Координаты выходят за границы поля!\n");
-   Sleep(1000);
-  }
-  else if (fru[r][c] != '.') {
-   printf("Вы уже стреляли в эту клетку!\n");
-   Sleep(1000);
-  }
-  else {
-   break;
-  }
- }
+        if (r < 0 || r >= h || c < 0 || c >= w) 
+        {
+            printf("РљРѕРѕСЂРґРёРЅР°С‚С‹ РІС‹С…РѕРґСЏС‚ Р·Р° РіСЂР°РЅРёС†С‹ РїРѕР»СЏ!\n");
+            Sleep(1000);
+        }
+        else if (fru[r][c] != '.') 
+        {
+            printf("Р’С‹ СѓР¶Рµ СЃС‚СЂРµР»СЏР»Рё РІ СЌС‚Сѓ РєР»РµС‚РєСѓ!\n");
+            Sleep(1000);
+        }
+        else 
+        {
+            break;
+        }
+    }
 
- printf("\n Вы попали? (1 - да, 0 - нет): ");
- scanf_s("%d", &answer);
- while (answer != 1 && answer != 0) {
-  printf("Ошибка! Введите 1 или 0: ");
-  scanf_s("%d", &answer);
- }
+    printf("\n Р’С‹ РїРѕРїР°Р»Рё? (1 - РґР°, 0 - РЅРµС‚): ");
+    scanf_s("%d", &answer);
+    while (answer != 1 && answer != 0) 
+    {
+        printf("РћС€РёР±РєР°! Р’РІРµРґРёС‚Рµ 1 РёР»Рё 0: ");
+        scanf_s("%d", &answer);
+    }
 
- if (answer == 1) {
-  fru[r][c] = '#';
-  enemyCount--;
-  return true;
- }
- fru[r][c] = '*';
- return false;
+    if (answer == 1) 
+    {
+        fru[r][c] = '#';
+        enemyCount--;
+        return true;
+    }
+    fru[r][c] = '*';
+    return false;
 }
 
 bool Enemy()
 {
- char cf;
- int r, c;
+    char cf;
+    int r, c;
 
- while (true) {
-  r = -1;
-  c = -1;
-  printf("\nХод противника (он стреляет по вашему полю): ");
-  printf("\n Введите строку (1-11): ");
-  scanf_s("%d", &row);
-  r = row - 1;
+    while (true) 
+    {
+        r = -1;
+        c = -1;
+        printf("\nРҐРѕРґ РїСЂРѕС‚РёРІРЅРёРєР° (РѕРЅ СЃС‚СЂРµР»СЏРµС‚ РїРѕ РІР°С€РµРјСѓ РїРѕР»СЋ): ");
+        printf("\n Р’РІРµРґРёС‚Рµ СЃС‚СЂРѕРєСѓ (1-10): ");
+        scanf_s("%d", &row);
+        r = row - 1;
 
-  printf("\n Введите столбик (А - К): ");
-  scanf_s(" %c", &cf, 1);
-  c = letter(cf);
+        printf("\n Р’РІРµРґРёС‚Рµ СЃС‚РѕР»Р±РёРє (Рђ - Рљ): ");
+        scanf_s(" %c", &cf, 1);
+        c = letter(cf);
 
-  if (r < 0 || r >= h || c < 0 || c >= w) {
-   printf("Координаты выходят за границы поля!\n");
-   Sleep(1000);
-  }
-  else if (arry[r][c] == 'X' || arry[r][c] == '*') {
-   printf("Противник уже стрелял в эту клетку!\n");
-   Sleep(1000);
-  }
-  else {
-   break;
-  }
- }
+        if (r < 0 || r >= h || c < 0 || c >= w) 
+        {
+            printf("РљРѕРѕСЂРґРёРЅР°С‚С‹ РІС‹С…РѕРґСЏС‚ Р·Р° РіСЂР°РЅРёС†С‹ РїРѕР»СЏ!\n");
+            Sleep(1000);
+        }
+        else if (arry[r][c] == 'X' || arry[r][c] == '*') 
+        {
+            printf("РџСЂРѕС‚РёРІРЅРёРє СѓР¶Рµ СЃС‚СЂРµР»СЏР» РІ СЌС‚Сѓ РєР»РµС‚РєСѓ!\n");
+            Sleep(1000);
+        }
+        else 
+        {
+            break;
+        }
+    }
 
- if (arry[r][c] == '#') {
-  arry[r][c] = 'X';
-  count--;
-  printf("\nПротивник попал!\n");
-  Sleep(1500);
-  return true;
- }
- arry[r][c] = '*';
- printf("\nПротивник промахнулся!\n");
- Sleep(1500);
- return false;
+    if (arry[r][c] == '#') 
+    {
+        arry[r][c] = 'X';
+        count--;
+        printf("\nРџСЂРѕС‚РёРІРЅРёРє РїРѕРїР°Р»!\n");
+        Sleep(1500);
+        return true;
+    }
+    arry[r][c] = '*';
+    printf("\nРџСЂРѕС‚РёРІРЅРёРє РїСЂРѕРјР°С…РЅСѓР»СЃСЏ!\n");
+    Sleep(1500);
+    return false;
 }
 
 void logo()
 {
- HANDLE с = GetStdHandle(STD_OUTPUT_HANDLE); //меняет цвет следующего выводимого в консоль текста на ярко-бирюзовый. HANDLE - из библиотеки <windows.h>, с -переменная, GetStdHandle - запрашивает ввод и вывод, STD_OUTPUT_HANDLE - стандартный вывод
- SetConsoleTextAttribute(с, 11); //устанавливает ярко-голубой цвет текста в консоли
+    HANDLE СЃ = GetStdHandle(STD_OUTPUT_HANDLE); //РјРµРЅСЏРµС‚ С†РІРµС‚ СЃР»РµРґСѓСЋС‰РµРіРѕ РІС‹РІРѕРґРёРјРѕРіРѕ РІ РєРѕРЅСЃРѕР»СЊ С‚РµРєСЃС‚Р° РЅР° СЏСЂРєРѕ-Р±РёСЂСЋР·РѕРІС‹Р№. HANDLE - РёР· Р±РёР±Р»РёРѕС‚РµРєРё <windows.h>, СЃ -РїРµСЂРµРјРµРЅРЅР°СЏ, GetStdHandle - Р·Р°РїСЂР°С€РёРІР°РµС‚ РІРІРѕРґ Рё РІС‹РІРѕРґ, STD_OUTPUT_HANDLE - СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№ РІС‹РІРѕРґ
+    SetConsoleTextAttribute(СЃ, 11); //СѓСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ СЏСЂРєРѕ-РіРѕР»СѓР±РѕР№ С†РІРµС‚ С‚РµРєСЃС‚Р° РІ РєРѕРЅСЃРѕР»Рё
 
- printf("  __  __  ____  _____   _____ _  __ ____   _   _    ____   ____   _   _ \n");
- printf(" |  \\/  |/ __ \\|  __ \\ / ____| |/ // __ \\ | \\_/ |  |_ \\ / __ \\ | \\_/ |\n");
- printf(" | \\  / | |  | | |__) | |    | ' /| |  | ||  /  |  | |_) | |  | ||  /  |\n");
- printf(" | |\\/| | |  | |  _  /| |    |  < | |  | || / / |  |  _ <| |  | || / / |\n");
- printf(" | |  | | |__| | | \\ \\| |____| . \\| |__| ||/ /| |  | |_) | |__| ||/ /| |\n");
- printf(" |_|  |_|\\____/|_|  \\_\\\\_____|_|\\_\\\\____/ |_/ |_|  |____/ \\____/ |_/ |_|\n");
- printf("========================================================================\n");
+    printf("  __  __  ____  _____   _____ _  __ ____   _   _    ____   ____   _   _ \n");
+    printf(" |  \\/  |/ __ \\|  __ \\ / ____| |/ // __ \\ | \\_/ |  |_ \\ / __ \\ | \\_/ |\n");
+    printf(" | \\  / | |  | | |__) | |    | ' /| |  | ||  /  |  | |_) | |  | ||  /  |\n");
+    printf(" | |\\/| | |  | |  _  /| |    |  < | |  | || / / |  |  _ <| |  | || / / |\n");
+    printf(" | |  | | |__| | | \\ \\| |____| . \\| |__| ||/ /| |  | |_) | |__| ||/ /| |\n");
+    printf(" |_|  |_|\\____/|_|  \\_\\\\_____|_|\\_\\\\____/ |_/ |_|  |____/ \\____/ |_/ |_|\n");
+    printf("========================================================================\n");
 
- SetConsoleTextAttribute(с, 7); // устанавливает белый цвет текста в консоли
+    SetConsoleTextAttribute(СЃ, 7); // СѓСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ Р±РµР»С‹Р№ С†РІРµС‚ С‚РµРєСЃС‚Р° РІ РєРѕРЅСЃРѕР»Рё
 
 }
 
 void win()
 {
- if (enemyCount == 0)
- {
-  printf("\nВы выиграли!\n");
- }
- else
- {
-  printf("\nВы проиграли!\n");
- }
+    if (enemyCount == 0)
+    {
+        printf("\nР’С‹ РІС‹РёРіСЂР°Р»Рё!\n");
+    }
+    else
+    {
+        printf("\nР’С‹ РїСЂРѕРёРіСЂР°Р»Рё!\n");
+    }
 
 }
 
 int main()
 {
 
- SetConsoleCP(1251);
- SetConsoleOutputCP(1251);
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
 
- srand((unsigned int)time(NULL));
+    srand((unsigned int)time(NULL));
 
- line();
+    line();
 
- logo();
+    logo();
 
- if (!menu())
- {
-  return 0;
- } // !menu то же самое, что menu == false
+    if (!menu())
+    {
+    return 0;
+    } // !menu С‚Рѕ Р¶Рµ СЃР°РјРѕРµ, С‡С‚Рѕ menu == false
 
- random();
+    random();
 
- int turn = first(); // 1 - ходит противник, 2 - ходит пользователь
+    int turn = first(); // 1 - С…РѕРґРёС‚ РїСЂРѕС‚РёРІРЅРёРє, 2 - С…РѕРґРёС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ
 
- while (count > 0 && enemyCount > 0)
- {
-  clear();
-  draw();
+    while (count > 0 && enemyCount > 0)
+    {
+        clear();
+        draw();
 
-  if (turn == 1)
-  {
-   if (!Enemy())
-   {
-    turn = 2; // противник промахнулся, ход переходит пользователю
-   }
-  }
-  else
-  {
-   if (!Player())
-   {
-    turn = 1; // пользователь промахнулся, ход переходит противнику
-   }
-  }
- }
+        if (turn == 1)
+        {
+            if (!Enemy())
+            {
+                turn = 2; // РїСЂРѕС‚РёРІРЅРёРє РїСЂРѕРјР°С…РЅСѓР»СЃСЏ, С…РѕРґ РїРµСЂРµС…РѕРґРёС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»СЋ
+            }
+        }
+        else
+        {
+            if (!Player())
+            {
+                turn = 1; // РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ РїСЂРѕРјР°С…РЅСѓР»СЃСЏ, С…РѕРґ РїРµСЂРµС…РѕРґРёС‚ РїСЂРѕС‚РёРІРЅРёРєСѓ
+            }
+        }
+    }
 
- clear();
- draw();
- win();
+    clear();
+    draw();
+    win();
 
- return 0;
+    return 0;
 }
